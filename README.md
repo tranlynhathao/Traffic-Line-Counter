@@ -40,7 +40,7 @@ AP on 4,697 images:
 
 RT-DETRv2-S is the better detector on five of six classes. D-FINE Small is in the page because it is a quarter of the size. Its two-wheeler AP is 0.093 above DAMO-YOLO-T (95% interval 0.091 to 0.096 over images), mostly from tighter boxes: at IoU 0.50 the two are close, 0.928 and 0.920. Time is the median in the browser on an Apple M1 with WebGPU, measured before fine-tuning on the same architecture.
 
-Scores are on UVH-26 validation images that played no part in choosing a model. Regions labelled "Others" are ignored. AP is averaged over IoU 0.50 to 0.95.
+Scores are on UVH-26 validation images that played no part in choosing a model. They may still come from cameras that also appear in the training images: the dataset has about 26,600 images from about 2,800 cameras and does not say which camera took which. Accuracy on a new camera may therefore be lower. Regions labelled "Others" are ignored. AP is averaged over IoU 0.50 to 0.95.
 
 ## How it works
 
