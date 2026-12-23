@@ -65,7 +65,7 @@ The page needs no build step:
 
 ```bash
 node scripts/serve.mjs 8123        # then open http://127.0.0.1:8123/
-node --test tests/
+node --test "tests/*.test.mjs"
 ```
 
 Score a detector on the clips:

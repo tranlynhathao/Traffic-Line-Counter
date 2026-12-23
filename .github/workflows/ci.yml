@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       # Tracker, line counter, scoring and strip: the code that the page and the evaluation share.
       - name: Test
-        run: node --test tests/
+        run: node --test "tests/*.test.mjs"
       - name: The page shows the stored results
         run: |
           node scripts/build_site.mjs
