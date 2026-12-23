@@ -1,0 +1,778 @@
+:root {
+  --asphalt: #3d4247;
+  --asphalt-deep: #2b2f33;
+  --asphalt-edge: #5b6167;
+  --paint: #ffc52e; /* centre-line yellow */
+  --chalk: #f7f8f7; /* white road paint */
+  --chalk-quiet: #cfd3d5;
+  --kerb: #c8372d;
+  --ink: #1c1f22;
+  --ink-quiet: #565d63;
+  --pavement: #f1f2f0;
+  --rule: #cfd2d0;
+  --sans: "Barlow", system-ui, sans-serif;
+  --plate: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --gap: clamp(16px, 2.2vw, 32px);
+  accent-color: var(--paint);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--paint);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--asphalt);
+  color: var(--chalk);
+  font: 400 17px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 5;
+  padding: 8px 14px;
+  background: var(--paint);
+  color: var(--ink);
+}
+
+/* ---------- top ---------- */
+
+.bar,
+.road,
+.paper {
+  padding-inline: max(var(--gap), calc((100vw - 1360px) / 2));
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 6px 24px;
+  padding-block: 18px 14px;
+}
+
+.bar h1 {
+  font: 700 30px/1.15 var(--plate);
+  letter-spacing: -0.005em;
+}
+
+.bar p {
+  color: var(--chalk-quiet);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.bar nav {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+}
+
+.bar nav a,
+.bar nav button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--chalk);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--asphalt-edge);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.bar nav a:hover,
+.bar nav button:hover {
+  text-decoration-color: var(--paint);
+}
+
+/* ---------- the road ---------- */
+
+.road {
+  padding-bottom: 28px;
+  overflow-x: clip;
+}
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, calc(56vh * 1.783)) minmax(280px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 56vh;
+  background: var(--asphalt-deep);
+  width: 100%;
+}
+
+.stage video,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage canvas {
+  pointer-events: none;
+}
+
+.grip {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paint);
+  transition: inset 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.grip:hover::after,
+.grip:focus-visible::after {
+  inset: 9px;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.notice {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 8px 14px;
+  background: var(--paint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- the tally ---------- */
+
+.tally {
+  display: grid;
+  gap: 14px;
+}
+
+#tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 22px 32px;
+}
+
+.tally table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px 5px;
+  margin: -5px -6px;
+}
+
+.tally thead th {
+  padding-bottom: 2px;
+  font: 600 19px/1.2 var(--plate);
+}
+
+.tally th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.tally tbody th {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
+  color: var(--chalk);
+}
+
+.tally .way {
+  width: 66px;
+  text-align: center;
+  color: var(--paint);
+}
+
+.plate,
+.all {
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--chalk);
+  color: var(--ink);
+  font: 700 26px/1 var(--plate);
+  text-align: center;
+}
+
+.plate.none {
+  border-color: var(--asphalt-edge);
+  background: none;
+  color: var(--chalk-quiet);
+  font-weight: 500;
+}
+
+.all {
+  background: var(--paint);
+}
+
+.check {
+  padding-top: 12px;
+  border-top: 2px solid var(--asphalt-edge);
+  color: var(--chalk);
+  text-wrap: pretty;
+}
+
+.check:empty {
+  display: none;
+}
+
+/* ---------- the strip ---------- */
+
+.films {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: var(--gap);
+}
+
+.film {
+  position: relative;
+  padding-block: 9px;
+  background:
+    linear-gradient(var(--paint) 0 0) top / 100% 3px no-repeat,
+    linear-gradient(var(--paint) 0 0) bottom / 100% 3px no-repeat;
+}
+
+.roll {
+  overflow-x: auto;
+  scrollbar-color: var(--asphalt-edge) transparent;
+}
+
+.film canvas {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 22vh, 210px);
+  background: var(--asphalt-deep);
+  cursor: pointer;
+}
+
+.film .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 30px;
+  padding: 1px 8px 3px;
+  background: var(--paint);
+  color: var(--ink);
+  font: 700 19px/1.3 var(--plate);
+  text-align: center;
+}
+
+.film:only-child .tag {
+  display: none;
+}
+
+.film .remove {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: var(--paint);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.controls button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--asphalt-edge);
+  border-radius: 6px;
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    border-color 140ms;
+}
+
+.controls button:hover:not(:disabled) {
+  border-color: var(--chalk);
+}
+
+.controls button:active:not(:disabled) {
+  background: var(--asphalt-deep);
+}
+
+.controls button:disabled {
+  color: #a5abaf;
+  cursor: default;
+}
+
+.controls .go {
+  min-width: 118px;
+  justify-content: center;
+  border-color: var(--paint);
+  background: var(--paint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.controls .go:hover:not(:disabled) {
+  background: #ffd564;
+  border-color: #ffd564;
+}
+
+.models {
+  display: flex;
+  margin-left: auto;
+  border: 2px solid var(--asphalt-edge);
+  border-radius: 6px;
+}
+
+.models legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.models label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.models input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.models label:has(:checked) {
+  background: var(--chalk);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.models label:has(:focus-visible) {
+  outline: 3px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+.status {
+  flex-basis: 100%;
+  min-height: 1.5em;
+  color: var(--chalk-quiet);
+}
+
+/* ---------- where the video comes from ---------- */
+
+.sources {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.clips {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-color: var(--asphalt-edge) transparent;
+}
+
+.clips button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clips img {
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  border-bottom: 5px solid var(--asphalt-edge);
+  transition: border-color 140ms;
+}
+
+.clips span {
+  display: block;
+  padding-top: 5px;
+  line-height: 1.3;
+}
+
+.clips button:hover img {
+  border-color: var(--chalk);
+}
+
+.clips [aria-pressed="true"] img {
+  border-color: var(--paint);
+}
+
+.clips [aria-pressed="true"] span {
+  font-weight: 600;
+}
+
+.own {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
+  width: 182px;
+  min-height: 89px;
+  padding: 10px 14px;
+  border: 2px dashed var(--asphalt-edge);
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.own small {
+  color: var(--chalk-quiet);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.own input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.own:hover,
+.own:has(:focus-visible) {
+  border-color: var(--chalk);
+}
+
+/* ---------- results ---------- */
+
+.paper {
+  position: relative;
+  padding-block: 64px 72px;
+  background: var(--pavement);
+  color: var(--ink);
+}
+
+/* A painted kerb, as along Vietnamese streets, parts the road from the pavement. */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--kerb) 0 56px, var(--chalk) 56px 112px);
+  border-bottom: 2px solid var(--rule);
+}
+
+.paper .block + .block {
+  margin-top: 56px;
+}
+
+.paper h2 {
+  font: 700 28px/1.2 var(--plate);
+}
+
+.paper h3 {
+  margin-bottom: 8px;
+  font: 600 20px/1.3 var(--plate);
+}
+
+.paper small {
+  color: var(--ink-quiet);
+  font: 400 15px/1.3 var(--sans);
+}
+
+.lead {
+  max-width: 68ch;
+  margin-top: 8px;
+  color: var(--ink-quiet);
+  text-wrap: pretty;
+}
+
+.clip {
+  margin-top: 28px;
+}
+
+.race {
+  display: grid;
+  grid-template-columns: 170px 132px minmax(0, 1fr);
+  gap: 4px 20px;
+  align-items: center;
+  padding-block: 9px;
+  border-top: 1px solid var(--rule);
+}
+
+.vehicles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.vehicles svg {
+  width: 38px;
+  height: 36px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+
+.vehicles .missed {
+  border: 2px dashed var(--kerb);
+  color: var(--kerb);
+}
+
+.score b {
+  font: 700 22px/1 var(--plate);
+}
+
+.score .extra {
+  color: var(--kerb);
+  font-weight: 500;
+}
+
+.wide {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.wide table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+
+.wide th,
+.wide td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.wide th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.wide thead th {
+  color: var(--ink-quiet);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+.wide .best {
+  font-weight: 700;
+}
+
+.paper ul {
+  max-width: 72ch;
+  margin: 12px 0 0;
+  padding-left: 1.1em;
+}
+
+.paper li + li {
+  margin-top: 8px;
+}
+
+.sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 12px;
+}
+
+.paper a {
+  color: var(--ink);
+  text-decoration-color: var(--ink-quiet);
+  text-underline-offset: 4px;
+}
+
+.paper a:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 1000px) {
+  .road {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work {
+    display: contents;
+  }
+
+  .films {
+    margin-block: 18px;
+  }
+
+  .tally {
+    order: 1;
+  }
+
+  .sources {
+    order: 2;
+    margin-top: 24px;
+  }
+
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .bar p {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .sources {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .clips {
+    grid-column: 1 / -1;
+  }
+
+  .own {
+    width: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+
+  .bar h1 {
+    font-size: 25px;
+  }
+
+  .stage {
+    margin-inline: calc(var(--gap) * -1);
+    width: 100vw;
+    max-width: none;
+  }
+
+  .models {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .models label {
+    flex: 1;
+  }
+
+  .race {
+    grid-template-columns: 1fr auto;
+  }
+
+  .race .vehicles {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .vehicles svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .controls button {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
