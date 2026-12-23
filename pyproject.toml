@@ -1,0 +1,9 @@
+[project]
+name = "traffic-counter"
+version = "0.1.0"
+description = "Training, export and evaluation of the vehicle detector behind the page in web/"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+
+[tool.ruff]
+line-length = 100
