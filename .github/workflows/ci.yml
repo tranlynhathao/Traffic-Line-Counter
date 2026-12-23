@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      # Tracker, line counter, scoring and strip: the code that the page and the evaluation share.
+      - name: Test
+        run: node --test "tests/*.test.mjs"
+      - name: The page shows the stored results
+        run: |
+          node scripts/build_site.mjs
+          git diff --exit-code web/data
+      - name: Lint
+        run: |
+          uvx ruff@0.14 check .
+          uvx ruff@0.14 format --check .

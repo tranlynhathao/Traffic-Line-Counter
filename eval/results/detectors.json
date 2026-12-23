@@ -1,0 +1,74 @@
+{
+ "images": 4697,
+ "models": [
+  {
+   "id": "small",
+   "name": "D-FINE Small",
+   "mb": 21,
+   "ms": 103,
+   "shipped": true,
+   "ap": {
+    "two-wheeler": 0.7399,
+    "bicycle": 0.5969,
+    "car": 0.8624,
+    "bus": 0.7623,
+    "truck": 0.7242,
+    "three-wheeler": 0.8184
+   },
+   "ap50": {
+    "two-wheeler": 0.9283,
+    "bicycle": 0.7211,
+    "car": 0.9499,
+    "bus": 0.8625,
+    "truck": 0.8542,
+    "three-wheeler": 0.9339
+   }
+  },
+  {
+   "id": "ref_damo_t",
+   "name": "DAMO-YOLO-T",
+   "mb": 33,
+   "ms": 60,
+   "shipped": false,
+   "ap": {
+    "two-wheeler": 0.6468,
+    "bicycle": 0.5007,
+    "car": 0.7262,
+    "bus": 0.6856,
+    "truck": 0.6488,
+    "three-wheeler": 0.7357
+   },
+   "ap50": {
+    "two-wheeler": 0.9203,
+    "bicycle": 0.7186,
+    "car": 0.8815,
+    "bus": 0.863,
+    "truck": 0.8456,
+    "three-wheeler": 0.9343
+   }
+  },
+  {
+   "id": "ref_rtdetrv2_s",
+   "name": "RT-DETRv2-S",
+   "mb": 80,
+   "ms": 141,
+   "shipped": false,
+   "ap": {
+    "two-wheeler": 0.7735,
+    "bicycle": 0.6467,
+    "car": 0.8426,
+    "bus": 0.7826,
+    "truck": 0.7401,
+    "three-wheeler": 0.8443
+   },
+   "ap50": {
+    "two-wheeler": 0.9427,
+    "bicycle": 0.7749,
+    "car": 0.9174,
+    "bus": 0.8784,
+    "truck": 0.8608,
+    "three-wheeler": 0.9463
+   }
+  }
+ ]
+}
