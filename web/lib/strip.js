@@ -16,6 +16,7 @@ export class Strip {
     this.ctx = canvas.getContext("2d");
     this.film = document.createElement("canvas");
     this.line = line;
+    this.foot = 0; // height of the time scale under the picture, in canvas pixels
     this.reset(WINDOW);
   }
 
@@ -24,7 +25,7 @@ export class Strip {
     this.span = Math.min(duration || WINDOW, WINDOW);
     this.scrolls = !(duration <= WINDOW);
     this.film.width = Math.max(1, this.canvas.width);
-    this.film.height = Math.max(1, this.canvas.height);
+    this.film.height = Math.max(1, this.canvas.height - this.foot);
     this.time = null;
     this.start = 0; // media time at the left edge
   }
@@ -111,6 +112,6 @@ export class Strip {
   draw() {
     const { width, height } = this.canvas;
     this.ctx.clearRect(0, 0, width, height);
-    this.ctx.drawImage(this.film, 0, 0, width, height);
+    this.ctx.drawImage(this.film, 0, 0, width, height - this.foot);
   }
 }

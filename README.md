@@ -4,9 +4,9 @@ Count motorbikes, cars, buses and trucks as they cross a line you draw on a vide
 
 **Live demo:** https://tranlynhathao.github.io/Traffic-Line-Counter/
 
-<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The demo on a roundabout clip. Two white lines, A and B, lie on the road; blue signs on a gantry show the counts per line, direction and kind of vehicle. Below the video the counted vehicles are queued up as cut-out pictures, ten in the motorbike lane and two in the car lane, where the last one, framed in yellow, is just pulling in."></p>
+<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The counter on a roundabout clip. Sample videos on the left. In the middle the video with two white lines, A and B, and under it a strip for each line that shows every vehicle as it crossed, numbered along the seconds. On the right the counts by line, direction and kind of vehicle, the comparison with a reference count, and the list of counted vehicles with a picture of each."></p>
 
-Every vehicle that is counted is cut out of the video and pulls into the lane of its kind, so a count can be checked by looking at it; a click on a vehicle goes back to its moment. A strip below adds one slice of road per frame along time, which also shows the vehicles the count missed. On the sample clips, vehicles that were missed or counted without a match are marked in red.
+Every counted vehicle is listed with its picture, so a count can be checked by looking at it; a click goes back to its moment, and a click on a number in the table lists the vehicles behind it. A strip under the video adds one slice of road per frame along time, which also shows the vehicles the count missed. On the sample clips, vehicles that were missed or counted without a match are marked in red. The list can be saved as CSV.
 
 On three street clips that played no part in the setup, the page's detector and tracker match 42 of 50 crossings, miss 8 and add 8 that have no match. Twelve of those 16 errors come from one busy crossing where vehicles hide each other.
 
@@ -92,7 +92,7 @@ python scripts/half_weights.py small.onnx web/models/s.onnx
 
 | Path | What is there |
 | --- | --- |
-| `web/` | The page: tracker, counter, lanes and strip in `web/lib/`, models, sample clips |
+| `web/` | The page: tracker, counter, vehicle list and strip in `web/lib/`, models, sample clips |
 | `eval/` | Counting lines, reference counts, the scorer and its results |
 | `scripts/` | Data, training, export, detector scores, clip stabilisation |
 | `jobs/` | Training on a rented GPU with Modal |
