@@ -1,5 +1,6 @@
 import { GROUPS } from "./lib/boxes.js";
 import { LineCounter } from "./lib/counter.js";
+import { Lanes } from "./lib/lanes.js";
 import { measured } from "./lib/measured.js";
 import { Pace } from "./lib/pace.js";
 import { compare } from "./lib/score.js";
@@ -29,6 +30,8 @@ let ready = false;
 const pace = new Pace();
 let device = "";
 let note = null;
+let moved = false; // looking elsewhere while paused: the count stands until the video runs again
+let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches; // start by itself, once
 
 const fill = (text, values = {}) =>
   text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
@@ -64,6 +67,17 @@ function make(tag, className, ...children) {
   return el;
 }
 
+const lanes = new Lanes($("lanes"), {
+  name: (group) => say(group),
+  tell: (v) => say("vehicle", { what: say(v.label), name: v.line.name, t: number(v.t, 1), way: way(v.line, v.direction) }),
+  pick(v) {
+    if (source.live) return;
+    video.pause();
+    video.currentTime = v.at;
+    $("stage").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  },
+});
+
 // ---------- detector ----------
 
 let worker = null;
@@ -84,6 +98,7 @@ function start(model) {
       tell(null);
       look();
       run();
+      begin();
     } else if (data.type === "boxes") examined(data);
     else if (data.type === "error") {
       busy = false;
@@ -97,6 +112,13 @@ function start(model) {
     url: new URL(model.src, location.href).href,
     device: new URLSearchParams(location.search).get("device"),
   });
+}
+
+/** The first clip plays without being asked, as soon as the detector and the video are there. */
+function begin() {
+  if (!wanted || !ready || video.readyState < 2 || document.hidden) return;
+  wanted = false;
+  if (video.paused) video.play();
 }
 
 function tell(key, values) {
@@ -133,9 +155,14 @@ function examined({ dets, t, epoch: then }) {
   seen = t;
   for (const line of lines) {
     Strip.follow(line.passes, tracks, line, t, video.videoHeight);
+    if (moved) continue;
     // The mark keeps the passage it was counted in; a later one gets its own.
-    for (const event of line.counter.update(tracks, t))
-      line.marks.push({ ...event, pass: line.passes.get(event.id) });
+    for (const event of line.counter.update(tracks, t)) {
+      const box = ahead(tracks.find((track) => track.id === event.id));
+      const mark = { ...event, pass: line.passes.get(event.id), line, box, at: video.currentTime };
+      line.marks.push(mark);
+      lanes.add(mark, video, box);
+    }
   }
   pace.done(t, performance.now());
   refresh();
@@ -143,6 +170,12 @@ function examined({ dets, t, epoch: then }) {
   else look();
   run();
   if (video.ended) finish();
+}
+
+/** Where a vehicle is by now, some time after the frame it was found in. */
+function ahead(track) {
+  const lag = Math.max(0, Math.min(0.25, clock() - seen));
+  return track.box.map((v, i) => v + (i < 2 ? (track.vel[i] ?? 0) * lag : 0));
 }
 
 /** Slow the video down rather than let fast motorbikes slip between two examined frames. */
@@ -167,6 +200,7 @@ function setLines(list) {
   $("handles").replaceChildren();
   list.forEach((l) => addLine(l));
   resize();
+  refresh();
 }
 
 function addLine({ a, b, truth = null }) {
@@ -193,6 +227,7 @@ function addLine({ a, b, truth = null }) {
     remove.type = "button";
     remove.addEventListener("click", () => {
       lines = lines.filter((l) => l !== line);
+      lanes.keep((v) => v.line !== line);
       film.remove();
       line.grips.forEach((g) => g.remove());
       $("add").disabled = false;
@@ -265,6 +300,7 @@ function clear(line) {
   line.marks = [];
   line.passes.clear();
   line.result = null;
+  lanes.keep((v) => v.line !== line);
   $("check").textContent = "";
   line.strip.reset(source?.live ? Infinity : video.duration);
   refresh();
@@ -275,6 +311,7 @@ function restart() {
   tracker.reset();
   tracks = [];
   seen = 0;
+  moved = false;
   pace.restart();
   lines.forEach(clear);
   $("check").textContent = "";
@@ -290,9 +327,28 @@ function jump(line, share) {
 
 // ---------- drawing ----------
 
+/** The video fills the scene; what does not fit is cut off at the top or bottom, away from the lines. */
+function fit() {
+  const [w, h] = [video.videoWidth, video.videoHeight];
+  if (!w) return;
+  $("stage").style.aspectRatio = `${w} / ${h}`;
+  const [across, down] = [$("stage").clientWidth, $("stage").clientHeight];
+  const high = Math.min((across * h) / w, w > h * 1.4 ? down / 0.74 : down);
+  const spare = Math.max(0, high - down);
+  const ends = (lines.length ? lines : [{ a: [0, h], b: [0, h] }]).flatMap((l) => [l.a[1], l.b[1]]).map((y) => (y / h) * high);
+  const above = Math.min(spare, Math.max(0, Math.min(...ends) - 160, Math.max(...ends) - down + 24));
+  const wide = (high * w) / h;
+  Object.assign($("frame").style, {
+    width: `${wide}px`,
+    height: `${high}px`,
+    left: `${(across - wide) / 2}px`,
+    top: `${spare ? -above : down - high}px`,
+  });
+}
+
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  if (video.videoWidth) $("stage").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+  fit();
   overlay.width = Math.round(overlay.clientWidth * dpr);
   overlay.height = Math.round(overlay.clientHeight * dpr);
   const seconds = source?.live ? 0 : Math.min(video.duration || 0, 40);
@@ -315,25 +371,31 @@ function paint() {
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.clearRect(0, 0, overlay.width, overlay.height);
 
+  function frame(box, count, color) {
+    const [cx, cy, w, h] = box.map((v) => v * scale);
+    pen.lineWidth = (count ? 3 : 1.25) * px;
+    pen.strokeStyle = color;
+    pen.strokeRect(cx - w / 2, cy - h / 2, w, h);
+    if (count) plate(pen, String(count), cx, cy - h / 2 - 4 * px, 16 * px);
+  }
   const fresh = new Map();
   for (const line of lines)
-    line.marks.forEach((m, n) => t - m.t < NOTED && t >= m.t - 0.2 && fresh.set(m.id, n + 1));
-  const lag = Math.max(0, Math.min(0.25, t - seen));
+    line.marks.forEach((m, n) => !moved && t - m.t < NOTED && t >= m.t - 0.2 && fresh.set(m.id, n + 1));
   for (const track of tracks) {
-    const [cx, cy, w, h] = track.box.map((v, i) => (v + (track.vel[i] ?? 0) * (i < 2 ? lag : 0)) * scale);
+    if (moved) break;
     const count = fresh.get(track.id);
-    pen.lineWidth = (count ? 3 : 1.25) * px;
-    pen.strokeStyle = count ? "#ffc52e" : "rgba(255,255,255,0.72)";
-    pen.strokeRect(cx - w / 2, cy - h / 2, w, h);
-    if (count) plate(pen, String(count), cx, cy - h / 2 - 4 * px, 15 * px);
+    frame(ahead(track), count, count ? "#ffd21f" : "rgba(255,255,255,0.72)");
   }
+  if (moved)
+    for (const line of lines)
+      line.marks.forEach((m, n) => Math.abs(m.at - t) < 0.05 && frame(m.box, n + 1, "#ffd21f"));
 
   for (const line of lines) {
     const [a, b] = [line.a, line.b].map(([x, y]) => [x * scale, y * scale]);
     pen.lineCap = "butt";
     for (const [color, width] of [
-      ["rgba(20,22,25,0.55)", 8],
-      ["#ffc52e", 5],
+      ["rgba(20,22,25,0.5)", 11],
+      ["#ffffff", 7],
     ]) {
       pen.strokeStyle = color;
       pen.lineWidth = width * px;
@@ -345,15 +407,15 @@ function paint() {
     if (lines.length > 1) {
       const edge = 14 * px;
       const x = Math.min(overlay.width - edge, Math.max(edge, b[0]));
-      plate(pen, line.name, x, Math.max(24 * px, b[1] - 13 * px), 14 * px);
+      plate(pen, line.name, x, Math.max(24 * px, b[1] - 15 * px), 17 * px, "#0b4da2", "#ffffff");
     }
     paintFilm(line, t, px);
   }
 }
 
-/** A number the way it looks on a licence plate: dark on yellow, with a dark rim. */
-function plate(c, text, x, y, size, color = "#ffc52e") {
-  c.font = `700 ${size}px "Barlow Semi Condensed"`;
+/** A small plate with a rim, like the numbers and letters along a road. */
+function plate(c, text, x, y, size, color = "#ffd21f", ink = "#1c1f22") {
+  c.font = `800 ${size}px Overpass`;
   const w = c.measureText(text).width + size * 0.7;
   const h = size * 1.3;
   c.beginPath();
@@ -361,12 +423,12 @@ function plate(c, text, x, y, size, color = "#ffc52e") {
   c.fillStyle = color;
   c.fill();
   c.lineWidth = size * 0.09;
-  c.strokeStyle = "#1c1f22";
+  c.strokeStyle = ink;
   c.stroke();
-  c.fillStyle = "#1c1f22";
+  c.fillStyle = ink;
   c.textAlign = "center";
   c.textBaseline = "middle";
-  c.fillText(text, x, y - h / 2 + size * 0.05);
+  c.fillText(text, x, y - h / 2 + size * 0.08);
 }
 
 function paintFilm(line, t, px) {
@@ -377,7 +439,7 @@ function paintFilm(line, t, px) {
   const wrong = new Set(line.result?.extra.map((e) => `${e.id} ${e.t}`));
   line.marks.forEach((m, n) => {
     const extra = wrong.has(`${m.id} ${m.t}`);
-    const color = extra ? "#ff8f7a" : "#ffc52e";
+    const color = extra ? "#ff8f7a" : "#ffd21f";
     const pass = m.pass ?? { t0: m.t, t1: m.t, low: 0, high: 1 };
     const [x0, x1] = [strip.seen(pass.t0), strip.seen(pass.t1)];
     if (x1 < 0) return;
@@ -401,7 +463,7 @@ function paintFilm(line, t, px) {
       plate(c, say("miss"), strip.seen(when), height - 6 * px, 13 * px, "#ff8f7a");
     }
   const x = Math.min(width - px, strip.seen(t));
-  c.fillStyle = "#ffc52e";
+  c.fillStyle = "#ffd21f";
   c.fillRect(x, 0, 2 * px, height);
   canvas.setAttribute("aria-valuenow", t.toFixed(1));
   canvas.setAttribute("aria-valuemax", (strip.start + strip.span).toFixed(1));
@@ -419,37 +481,18 @@ function heading({ a, b }) {
   return (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180) / Math.PI;
 }
 
+/** Which way that is, in words. */
+function way(line, direction) {
+  const angle = heading(line) + (direction === "forward" ? 0 : 180);
+  return say("ways")[((Math.round(angle / 90) % 4) + 4) % 4];
+}
+
+let shown = ""; // what the signs say now
 function refresh() {
-  const tables = lines.map((line) => {
-    const totals = line.counter.totals();
-    const always = ["two-wheeler", "car", "bus", "truck"];
-    const rows = GROUPS.filter(
-      (g) => always.includes(g) || totals.forward[g] || totals.backward[g],
-    );
-    const angle = heading(line);
-    const way = (extra) => {
-      const arrow = icon("arrow-right");
-      arrow.style.transform = `rotate(${angle + extra}deg)`;
-      const quarter = ((Math.round((angle + extra) / 90) % 4) + 4) % 4;
-      return make("th", "way", arrow, make("span", "unseen", say("ways")[quarter]));
-    };
-    const cell = (n) => make("td", n ? "plate" : "plate none", number(n));
-    const sum = (o) => Object.values(o).reduce((x, y) => x + y, 0);
-    const head = make("tr", "", make("th", "", say("line", line)), way(180), way(0));
-    const body = rows.map((g) =>
-      make(
-        "tr",
-        "",
-        make("th", "", icon(ICONS[g]), say(g)),
-        cell(totals.backward[g] ?? 0),
-        cell(totals.forward[g] ?? 0),
-      ),
-    );
-    const all = make("td", "all", number(sum(totals.backward) + sum(totals.forward)));
-    all.colSpan = 2;
-    return make("table", "", make("thead", "", head), make("tbody", "", ...body), make("tfoot", "", make("tr", "", make("th", "", say("total")), all)));
-  });
-  $("tally").replaceChildren(...tables);
+  const totals = lines.map((line) => line.counter.totals());
+  const state = JSON.stringify([lang, lines.map((l) => [l.name, Math.round(heading(l))]), totals]);
+  if (state !== shown) $("tally").replaceChildren(...lines.map((line, i) => signOf(line, totals[i])));
+  shown = state;
   $("save").disabled = !lines.some((l) => l.marks.length);
   if (pace.cycles.length > 2) {
     const text = [say("speed", { device, ms: number(pace.cycle) })];
@@ -459,12 +502,38 @@ function refresh() {
   }
 }
 
+const before = new WeakMap(); // the numbers a line's sign showed last, to light up the one that changed
+
+/** A direction sign for one line: an arrow for each way, a number for each kind of vehicle. */
+function signOf(line, totals) {
+  const always = ["two-wheeler", "car", "bus", "truck"];
+  const kinds = GROUPS.filter((g) => always.includes(g) || totals.forward[g] || totals.backward[g]);
+  const old = before.get(line);
+  before.set(line, totals);
+  const head = kinds.map((g) => make("th", "", icon(ICONS[g]), make("span", "unseen", say(g))));
+  const rows = ["backward", "forward"].map((direction) => {
+    const arrow = icon("arrow-right");
+    arrow.style.transform = `rotate(${heading(line) + (direction === "forward" ? 0 : 180)}deg)`;
+    const cells = kinds.map((g) => {
+      const n = totals[direction][g] ?? 0;
+      return make("td", old && n > (old[direction][g] ?? 0) ? "new" : n ? "" : "none", number(n));
+    });
+    return make("tr", "", make("th", "", arrow, make("span", "unseen", way(line, direction))), ...cells);
+  });
+  const name = make("caption", "", make("span", "unseen", `${say("line", { name: "" })} `), line.name);
+  return make("table", "sign", name, make("thead", "", make("tr", "", make("td"), ...head)), make("tbody", "", ...rows));
+}
+
 /** At the end of a sample clip, hold the count against the reference count. */
 function finish() {
   const checked = lines.filter((l) => l.truth && !l.result);
   for (const line of checked) line.result = compare(line.counter.events, line.truth);
   const results = lines.map((l) => l.result).filter(Boolean);
   if (!results.length) return;
+  for (const line of checked) {
+    const wrong = new Set(line.result.extra.map((e) => `${e.id} ${e.t}`));
+    lanes.mark((v) => v.line === line && wrong.has(`${v.id} ${v.t}`), say("over"));
+  }
   const sum = (pickValue) => results.reduce((n, r) => n + pickValue(r), 0);
   $("check").textContent = say("checked", {
     truth: sum((r) => r.truth),
@@ -508,13 +577,13 @@ video.addEventListener("loadeddata", () => {
   lines.forEach((l) => l.strip.reset(source.live ? Infinity : video.duration));
   if (source.live) video.play();
   look();
+  begin();
 });
 video.addEventListener("error", () => source && !source.stream && tell("noVideo"));
-video.addEventListener("seeking", () => {
-  epoch += 1;
-  pace.jump();
-  tracker.reset();
-  tracks = [];
+/** Go on counting from here: what came later has not happened yet. */
+function rewind() {
+  moved = false;
+  lanes.keep((v) => v.t <= video.currentTime);
   for (const line of lines) {
     line.counter.rewind(video.currentTime);
     line.marks = line.marks.filter((m) => m.t <= video.currentTime);
@@ -522,6 +591,15 @@ video.addEventListener("seeking", () => {
   }
   $("check").textContent = "";
   refresh();
+}
+
+video.addEventListener("seeking", () => {
+  epoch += 1;
+  pace.jump();
+  tracker.reset();
+  tracks = [];
+  if (video.paused && lines.some((l) => l.marks.length)) moved = true;
+  else rewind();
 });
 video.addEventListener("seeked", () => {
   look();
@@ -529,6 +607,7 @@ video.addEventListener("seeked", () => {
 });
 for (const name of ["play", "pause", "ended"]) video.addEventListener(name, buttons);
 video.addEventListener("play", () => {
+  if (moved) rewind();
   if (!ready) wait();
   tick();
 });
@@ -583,6 +662,7 @@ $("file").addEventListener("change", ({ target }) => {
   const [file] = target.files;
   if (!file) return;
   const url = URL.createObjectURL(file);
+  wanted = false; // first the lines go where they belong
   open({ id: "own", src: url, url });
   target.value = "";
 });
@@ -608,7 +688,11 @@ function choices() {
       button.type = "button";
       button.dataset.id = clip.id;
       button.setAttribute("aria-pressed", String(source?.id === clip.id));
-      button.addEventListener("click", () => open(clip));
+      button.addEventListener("click", () => {
+        wanted = true;
+        open(clip);
+        scrollTo({ top: 0, behavior: "smooth" });
+      });
       return button;
     }),
   );
@@ -631,6 +715,7 @@ function translate() {
   $("lang").textContent = lang === "vi" ? "English" : "Tiếng Việt";
   $("lang").lang = lang === "vi" ? "en" : "vi";
   lines.forEach(label);
+  lanes.translate();
   choices();
   buttons();
   refresh();

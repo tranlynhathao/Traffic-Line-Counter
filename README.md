@@ -4,7 +4,9 @@ Count motorbikes, cars, buses and trucks as they cross a line you draw on a vide
 
 **Live demo:** https://tranlynhathao.github.io/Traffic-Line-Counter/
 
-Every vehicle that is counted leaves its picture on a strip under the video: one slice of road per frame, laid out along time. A count can be checked by looking at it. On the sample clips, vehicles that were missed or counted without a match are marked in red.
+<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The demo on a roundabout clip. Two white lines, A and B, lie on the road; blue signs on a gantry show the counts per line, direction and kind of vehicle. Below the video the counted vehicles are queued up as cut-out pictures, twelve in the motorbike lane and three in the car lane, where the last one, framed in yellow, is just pulling in."></p>
+
+Every vehicle that is counted is cut out of the video and pulls into the lane of its kind, so a count can be checked by looking at it; a click on a vehicle goes back to its moment. A strip below adds one slice of road per frame along time, which also shows the vehicles the count missed. On the sample clips, vehicles that were missed or counted without a match are marked in red.
 
 On three street clips that played no part in the setup, the page's detector and tracker match 42 of 50 crossings, miss 8 and add 8 that have no match. Twelve of those 16 errors come from one busy crossing where vehicles hide each other.
 
@@ -90,12 +92,11 @@ python scripts/half_weights.py small.onnx web/models/s.onnx
 
 | Path | What is there |
 | --- | --- |
-| `web/` | The page: tracker, counter and strip in `web/lib/`, models, sample clips |
+| `web/` | The page: tracker, counter, lanes and strip in `web/lib/`, models, sample clips |
 | `eval/` | Counting lines, reference counts, the scorer and its results |
 | `scripts/` | Data, training, export, detector scores, clip stabilisation |
 | `jobs/` | Training on a rented GPU with Modal |
 | `docs/diagrams/` | Source of the overview diagram |
-| `DESIGN.md` | Design rules of the page |
 
 ## Sources and licences
 
@@ -104,4 +105,5 @@ Code: Apache 2.0.
 - **Data:** [UVH-26](https://huggingface.co/datasets/iisc-aim/UVH-26) (CC BY 4.0), resized to 1280 px.
 - **Models:** [D-FINE](https://github.com/Peterande/D-FINE) (Apache 2.0), starting from its COCO weights. The comparison uses the DAMO-YOLO-T and RT-DETRv2-S weights published with UVH-26 (Apache 2.0).
 - **Clips:** Pexels [39119259](https://www.pexels.com/video/39119259/), [36135626](https://www.pexels.com/video/36135626/), [31934337](https://www.pexels.com/video/31934337/), [13275194](https://www.pexels.com/video/13275194/) and [13275193](https://www.pexels.com/video/13275193/), under the Pexels licence.
+- **Typeface:** [Overpass](https://github.com/RedHatOfficial/Overpass) (SIL Open Font License 1.1).
 - **Runtime and icons:** [ONNX Runtime Web](https://onnxruntime.ai/) (MIT), [Tabler Icons](https://tabler.io/icons) (MIT).
