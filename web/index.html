@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Đếm xe qua vạch</title>
+    <title>Count at the line</title>
     <meta
       name="description"
-      content="Kẻ một vạch trên đường, trình duyệt tự đếm xe máy, ô tô, xe buýt đi qua. Video không rời khỏi máy bạn."
+      content="Draw a line on the road and the browser counts the motorbikes, cars, buses and trucks that cross it. The video never leaves your computer."
     />
     <meta name="theme-color" content="#0b4da2" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -16,14 +16,14 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <a class="skip" href="#play" data-t="skip">Tới video</a>
+    <a class="skip" href="#play" data-t="skip">Skip to the video</a>
 
     <main>
       <div class="scene">
         <header class="gantry">
           <div class="sign name">
-            <h1 data-t="title">Đếm xe qua vạch</h1>
-            <p data-t="lead">Kẻ một vạch trên đường. Xe nào qua vạch sẽ rời video, chạy xuống làn của loại xe mình.</p>
+            <h1 data-t="title">Count at the line</h1>
+            <p data-t="lead">Draw a line on the road. A vehicle that crosses leaves the video and pulls into the lane of its kind.</p>
           </div>
           <div class="signs" id="tally"></div>
         </header>
@@ -40,32 +40,32 @@
       <div class="kerb">
         <button type="button" class="go" id="play">
           <svg aria-hidden="true"><use href="icons.svg#player-play" /></svg>
-          <span data-t="play">Đếm</span>
+          <span data-t="play">Count</span>
         </button>
-        <button type="button" id="again" data-t="again">Từ đầu</button>
-        <button type="button" id="add" data-t="add">Thêm vạch</button>
-        <button type="button" id="save" disabled data-t="save">Tải bảng đếm</button>
+        <button type="button" id="again" data-t="again">Restart</button>
+        <button type="button" id="add" data-t="add">Add a line</button>
+        <button type="button" id="save" disabled data-t="save">Download counts</button>
         <fieldset class="models" id="models">
           <legend data-t="model">Model</legend>
         </fieldset>
         <p class="status" id="status" role="status"></p>
-        <label class="own" for="file"><input type="file" id="file" accept="video/*" /><span data-t="own">Video của bạn</span></label>
+        <label class="own" for="file"><input type="file" id="file" accept="video/*" /><span data-t="own">Your video</span></label>
         <button type="button" id="camera" data-t="camera">Camera</button>
-        <button type="button" id="lang" lang="en">English</button>
+        <button type="button" id="lang" lang="vi">Tiếng Việt</button>
       </div>
 
       <section class="road" id="lanes" data-label="lanes"></section>
       <p class="check" id="check" role="status"></p>
 
       <section class="tape">
-        <h2 data-t="tapeTitle">Mọi thứ đã đi qua vạch</h2>
+        <h2 data-t="tapeTitle">Everything that crossed the line</h2>
         <p data-t="tapeLead"></p>
         <div class="films" id="films"></div>
       </section>
 
       <section class="pick">
-        <h2 data-t="clips">Đổi con đường khác</h2>
-        <p data-t="ownNote">Video của bạn và camera cũng được. Cả hai chỉ chạy trong trình duyệt này, không tải lên đâu cả.</p>
+        <h2 data-t="clips">Choose another road</h2>
+        <p data-t="ownNote">Your own video or a camera (keep it still) works too. Both run only in this browser and are never uploaded.</p>
         <div class="clips" id="clips" role="group" data-label="clips"></div>
       </section>
 

@@ -18,7 +18,7 @@ const overlay = $("overlay");
 const pen = overlay.getContext("2d");
 const site = await (await fetch("data/site.json")).json();
 
-let lang = localStorage.getItem("lang") === "en" ? "en" : "vi";
+let lang = localStorage.getItem("lang") === "vi" ? "vi" : "en";
 let source = null; // the sample clip, or { name, own: true }
 let lines = []; // { name, a, b, counter, strip, marks, row }
 const tracker = new Tracker();

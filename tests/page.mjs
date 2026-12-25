@@ -48,8 +48,8 @@ const tests = {
     const { page, errors, close } = await open();
     await ended(page);
     assert.equal(await cars(page).count(), 1);
-    assert.match(await cars(page).getAttribute("aria-label"), /^Ô tô, vạch A, giây 1,\d, đi sang trái/);
-    assert.equal(await page.locator("#tally table").first().locator("tbody tr").first().innerText().then((t) => t.replace(/\s+/g, " ").trim()), "sang trái 0 1 0 0");
+    assert.match(await cars(page).getAttribute("aria-label"), /^Car, line A, second 1\.\d, going to the left/);
+    assert.equal(await page.locator("#tally table").first().locator("tbody tr").first().innerText().then((t) => t.replace(/\s+/g, " ").trim()), "to the left 0 1 0 0");
     assert.equal(await page.locator("#lanes b").evaluateAll((all) => all.map((b) => b.textContent).join("")), "001000");
     const teal = await cars(page).locator("canvas").evaluate((c) => [...c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data]);
     assert.ok(teal[1] - teal[0] > 80, `the picture shows the car, not the road: ${teal}`);

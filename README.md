@@ -4,7 +4,7 @@ Count motorbikes, cars, buses and trucks as they cross a line you draw on a vide
 
 **Live demo:** https://tranlynhathao.github.io/Traffic-Line-Counter/
 
-<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The demo on a roundabout clip. Two white lines, A and B, lie on the road; blue signs on a gantry show the counts per line, direction and kind of vehicle. Below the video the counted vehicles are queued up as cut-out pictures, twelve in the motorbike lane and three in the car lane, where the last one, framed in yellow, is just pulling in."></p>
+<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The demo on a roundabout clip. Two white lines, A and B, lie on the road; blue signs on a gantry show the counts per line, direction and kind of vehicle. Below the video the counted vehicles are queued up as cut-out pictures, ten in the motorbike lane and two in the car lane, where the last one, framed in yellow, is just pulling in."></p>
 
 Every vehicle that is counted is cut out of the video and pulls into the lane of its kind, so a count can be checked by looking at it; a click on a vehicle goes back to its moment. A strip below adds one slice of road per frame along time, which also shows the vehicles the count missed. On the sample clips, vehicles that were missed or counted without a match are marked in red.
 
