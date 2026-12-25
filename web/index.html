@@ -8,7 +8,7 @@
       name="description"
       content="Kẻ một vạch trên đường, trình duyệt tự đếm xe máy, ô tô, xe buýt đi qua. Video không rời khỏi máy bạn."
     />
-    <meta name="theme-color" content="#23272b" />
+    <meta name="theme-color" content="#0b4da2" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="app.css" />
@@ -16,76 +16,60 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <a class="skip" href="#stage" data-t="skip">Tới video</a>
-
-    <header class="bar">
-      <h1 data-t="title">Đếm xe qua vạch</h1>
-      <p data-t="lead">Kẻ một vạch trên đường. Xe nào đi qua đều để lại hình trên dải bên dưới.</p>
-      <nav>
-        <a href="#measured" data-t="navMeasured">Đo thật</a>
-        <button type="button" id="lang" lang="en">English</button>
-      </nav>
-    </header>
+    <a class="skip" href="#play" data-t="skip">Tới video</a>
 
     <main>
-      <section class="road" aria-label="Video">
-        <div class="work">
-          <div class="view">
-            <div class="stage" id="stage">
-              <video id="video" muted playsinline preload="auto"></video>
-              <canvas id="overlay"></canvas>
-              <div id="handles"></div>
-              <p class="notice" id="notice" role="status"></p>
-            </div>
-            <div class="controls">
-              <button type="button" class="go" id="play">
-                <svg aria-hidden="true"><use href="icons.svg#player-play" /></svg>
-                <span data-t="play">Đếm</span>
-              </button>
-              <button type="button" id="again">
-                <svg aria-hidden="true"><use href="icons.svg#player-skip-back" /></svg>
-                <span data-t="again">Từ đầu</span>
-              </button>
-              <button type="button" id="add">
-                <svg aria-hidden="true"><use href="icons.svg#plus" /></svg>
-                <span data-t="add">Thêm vạch</span>
-              </button>
-              <button type="button" id="save" disabled>
-                <svg aria-hidden="true"><use href="icons.svg#download" /></svg>
-                <span data-t="save">Tải bảng đếm</span>
-              </button>
-              <fieldset class="models" id="models">
-                <legend data-t="model">Model</legend>
-              </fieldset>
-              <p class="status" id="status" role="status"></p>
-            </div>
+      <div class="scene">
+        <header class="gantry">
+          <div class="sign name">
+            <h1 data-t="title">Đếm xe qua vạch</h1>
+            <p data-t="lead">Kẻ một vạch trên đường. Xe nào qua vạch sẽ rời video, chạy xuống làn của loại xe mình.</p>
           </div>
-
-          <aside class="tally" aria-live="off">
-            <div id="tally"></div>
-            <p class="check" id="check" role="status"></p>
-          </aside>
+          <div class="signs" id="tally"></div>
+        </header>
+        <div class="stage" id="stage">
+          <div class="frame" id="frame">
+            <video id="video" muted playsinline preload="auto"></video>
+            <canvas id="overlay"></canvas>
+            <div id="handles"></div>
+          </div>
+          <p class="notice" id="notice" role="status"></p>
         </div>
+      </div>
 
+      <div class="kerb">
+        <button type="button" class="go" id="play">
+          <svg aria-hidden="true"><use href="icons.svg#player-play" /></svg>
+          <span data-t="play">Đếm</span>
+        </button>
+        <button type="button" id="again" data-t="again">Từ đầu</button>
+        <button type="button" id="add" data-t="add">Thêm vạch</button>
+        <button type="button" id="save" disabled data-t="save">Tải bảng đếm</button>
+        <fieldset class="models" id="models">
+          <legend data-t="model">Model</legend>
+        </fieldset>
+        <p class="status" id="status" role="status"></p>
+        <label class="own" for="file"><input type="file" id="file" accept="video/*" /><span data-t="own">Video của bạn</span></label>
+        <button type="button" id="camera" data-t="camera">Camera</button>
+        <button type="button" id="lang" lang="en">English</button>
+      </div>
+
+      <section class="road" id="lanes" data-label="lanes"></section>
+      <p class="check" id="check" role="status"></p>
+
+      <section class="tape">
+        <h2 data-t="tapeTitle">Mọi thứ đã đi qua vạch</h2>
+        <p data-t="tapeLead"></p>
         <div class="films" id="films"></div>
-
-        <div class="sources">
-          <div class="clips" id="clips" role="group" data-label="clips"></div>
-          <label class="own">
-            <input type="file" id="file" accept="video/*" />
-            <svg aria-hidden="true"><use href="icons.svg#upload" /></svg>
-            <span data-t="own">Video của bạn</span>
-            <small data-t="ownNote">Không tải lên đâu cả</small>
-          </label>
-          <button type="button" class="own" id="camera">
-            <svg aria-hidden="true"><use href="icons.svg#camera" /></svg>
-            <span data-t="camera">Camera</span>
-            <small data-t="cameraNote">Đặt máy cố định</small>
-          </button>
-        </div>
       </section>
 
-      <section class="paper" id="measured"></section>
+      <section class="pick">
+        <h2 data-t="clips">Đổi con đường khác</h2>
+        <p data-t="ownNote">Video của bạn và camera cũng được. Cả hai chỉ chạy trong trình duyệt này, không tải lên đâu cả.</p>
+        <div class="clips" id="clips" role="group" data-label="clips"></div>
+      </section>
+
+      <section class="board" id="measured"></section>
     </main>
   </body>
 </html>
