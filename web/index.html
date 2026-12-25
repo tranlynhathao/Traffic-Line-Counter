@@ -1,12 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <title>Traffic Line Counter: vehicles counted as they cross a line</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Count at the line</title>
     <meta
       name="description"
-      content="Draw a line on the road and the browser counts the motorbikes, cars, buses and trucks that cross it. The video never leaves your computer."
+      content="Draw a line on a road video and the browser counts the motorbikes, bicycles, cars, buses and trucks that cross it, by direction. The video never leaves your computer."
     />
     <meta name="theme-color" content="#0b4da2" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -16,60 +16,68 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <a class="skip" href="#play" data-t="skip">Skip to the video</a>
+    <a class="skip" href="#play">Skip to the video</a>
+    <header class="bar">
+      <h1>Traffic Line Counter</h1>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <a role="tab" href="#count" id="tab-count" aria-controls="count" aria-selected="true">Count</a>
+        <a role="tab" href="#accuracy" id="tab-accuracy" aria-controls="accuracy" aria-selected="false" tabindex="-1">Accuracy and limits</a>
+      </nav>
+      <p>Videos are read in this browser and never uploaded.</p>
+      <a class="code" href="https://github.com/tranlynhathao/Traffic-Line-Counter">Code</a>
+    </header>
 
     <main>
-      <div class="scene">
-        <header class="gantry">
-          <div class="sign name">
-            <h1 data-t="title">Count at the line</h1>
-            <p data-t="lead">Draw a line on the road. A vehicle that crosses leaves the video and pulls into the lane of its kind.</p>
+      <section class="view count" id="count" role="tabpanel" aria-labelledby="tab-count">
+        <div class="videos">
+          <h2>Video</h2>
+          <div class="clips" id="clips" role="group" aria-label="Sample videos"></div>
+          <div class="own">
+            <label class="button" for="file"><svg aria-hidden="true"><use href="icons.svg#upload" /></svg>Open a video<input type="file" id="file" accept="video/*" /></label>
+            <button type="button" class="button" id="camera"><svg aria-hidden="true"><use href="icons.svg#camera" /></svg>Use a camera</button>
+            <p>The camera has to stand still.</p>
           </div>
-          <div class="signs" id="tally"></div>
-        </header>
-        <div class="stage" id="stage">
-          <div class="frame" id="frame">
-            <video id="video" muted playsinline preload="auto"></video>
-            <canvas id="overlay"></canvas>
-            <div id="handles"></div>
-          </div>
-          <p class="notice" id="notice" role="status"></p>
         </div>
-      </div>
 
-      <div class="kerb">
-        <button type="button" class="go" id="play">
-          <svg aria-hidden="true"><use href="icons.svg#player-play" /></svg>
-          <span data-t="play">Count</span>
-        </button>
-        <button type="button" id="again" data-t="again">Restart</button>
-        <button type="button" id="add" data-t="add">Add a line</button>
-        <button type="button" id="save" disabled data-t="save">Download counts</button>
-        <fieldset class="models" id="models">
-          <legend data-t="model">Model</legend>
-        </fieldset>
-        <p class="status" id="status" role="status"></p>
-        <label class="own" for="file"><input type="file" id="file" accept="video/*" /><span data-t="own">Your video</span></label>
-        <button type="button" id="camera" data-t="camera">Camera</button>
-        <button type="button" id="lang" lang="vi">Tiếng Việt</button>
-      </div>
+        <div class="work">
+          <div class="stage" id="stage">
+            <div class="frame" id="frame">
+              <video id="video" muted playsinline preload="auto"></video>
+              <canvas id="overlay"></canvas>
+              <div id="handles"></div>
+            </div>
+            <p class="notice" id="notice" role="status"></p>
+          </div>
+          <div class="controls">
+            <button type="button" class="button main" id="play"><svg aria-hidden="true"><use href="icons.svg#player-play" /></svg><span>Count</span></button>
+            <button type="button" class="button" id="again"><svg aria-hidden="true"><use href="icons.svg#player-skip-back" /></svg>Restart</button>
+            <button type="button" class="button" id="add"><svg aria-hidden="true"><use href="icons.svg#plus" /></svg>Add a line</button>
+            <p class="clock" id="clock"></p>
+            <p class="status" id="status" role="status"></p>
+          </div>
+          <p class="about">The road under each line over time, one slice per frame. A vehicle the count missed still leaves its picture here. Click to go to that moment.</p>
+          <div class="films" id="films"></div>
+        </div>
 
-      <section class="road" id="lanes" data-label="lanes"></section>
-      <p class="check" id="check" role="status"></p>
-
-      <section class="tape">
-        <h2 data-t="tapeTitle">Everything that crossed the line</h2>
-        <p data-t="tapeLead"></p>
-        <div class="films" id="films"></div>
+        <div class="results">
+          <section class="sums" aria-labelledby="sums-title">
+            <h2 id="sums-title">Count</h2>
+            <table id="tally"></table>
+            <p class="check" id="check" role="status"></p>
+          </section>
+          <section class="log" aria-labelledby="log-title">
+            <div class="log-head">
+              <h2 id="log-title">Vehicles</h2>
+              <button type="button" class="link" id="all" hidden>Show all</button>
+              <button type="button" class="button" id="save" disabled><svg aria-hidden="true"><use href="icons.svg#download" /></svg>Save as CSV</button>
+            </div>
+            <ol id="list" tabindex="0" aria-labelledby="log-title"></ol>
+            <p class="empty" id="empty"></p>
+          </section>
+        </div>
       </section>
 
-      <section class="pick">
-        <h2 data-t="clips">Choose another road</h2>
-        <p data-t="ownNote">Your own video or a camera (keep it still) works too. Both run only in this browser and are never uploaded.</p>
-        <div class="clips" id="clips" role="group" data-label="clips"></div>
-      </section>
-
-      <section class="board" id="measured"></section>
+      <section class="view accuracy" id="accuracy" role="tabpanel" aria-labelledby="tab-accuracy" hidden></section>
     </main>
   </body>
 </html>
